@@ -197,13 +197,22 @@ window.VL_DATA = {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const w = (px) => (px == null ? "" : typeof px === "number" ? `width:${px}px;` : `width:${px};`);
   const frame = (val, width, hint, cls) => `<span class="frame${hint ? " hint" : ""}${cls ? " " + cls : ""}" style="${w(width)}">${esc(val)}</span>`;
-  const btn = (label, width, cls) => `<span class="btn${cls ? " " + cls : ""}" style="${w(width)}">${esc(label)}</span>`;
+  // MaterialKos.Button(label, kind, FontAwesomeIcon) as MainWindow.cs draws each one; sized by its label (kos.js).
+  const KINDS = { "New venue": ["filled", "Plus"], "Duplicate": ["tonal", "Clone"], "Delete": ["text", "TrashAlt"],
+    "Copy travel": ["tonal", "Copy"], "Open": ["tonal", "ExternalLinkAlt"], "Copy": ["text", "Copy"], "Copy list": ["filled", "Copy"],
+    "Save .txt": ["tonal", "Save"], "Preview": ["filled", "Eye"], "Clear": ["text", "Eraser"] };
+  const btn = (label, width, cls) => {
+    const [kind, icon] = KINDS[label] || (/^Apply \d+ ticked$/.test(label) ? ["filled", "Check"] : ["tonal", null]);
+    return window.KOS.btn(label, kind, icon, { state: /\bhover\b/.test(cls || "") ? "hover" : undefined })
+      .replace('class="mb ', `data-label="${esc(label)}" class="btn ${(cls || "").replace(/\bhover\b/, "")} mb `);
+  };
   const combo = (val, width, cls) => `<span class="combo${cls ? " " + cls : ""}" style="${w(width)}"><span class="v">${esc(val)}</span><span class="a">&#x25BC;</span></span>`;
   const int = (val, width, id) => `<span class="int"${id ? ` id="${id}"` : ""} style="${w(width)}"><span class="v">${esc(val)}</span><span class="pm">-</span><span class="pm">+</span></span>`;
-  const check = (on, label, cls) => `<span class="check${on ? " on" : ""}${cls ? " " + cls : ""}"><span class="box"></span>${label ? `<span>${esc(label)}</span>` : ""}</span>`;
+  // MaterialKos.Switch(label, ref on)
+  const check = (on, label, cls) => window.KOS.sw(label, on).replace('class="sw ', `class="sw ${cls ? cls + " " : ""}`);
   const t = (text, cls) => `<div class="t${cls ? " " + cls : ""}">${esc(text)}</div>`;
-  // MainWindow.Section: Spacing, TextUnformatted, Separator.
-  const sec = (label) => `<div class="sp"></div>${t(label)}<div class="sep"></div>`;
+  // MainWindow.Section = Kos.Section: Spacing, the diamond, the title in capitals, the rule.
+  const sec = (label) => window.KOS.section(label);
 
   const HEADER_TAIL = D.header.slice(D.header.indexOf("your time"));
   // DrawHeader: the HH:mm:ss clock, SameLine, the TextDisabled summary, Separator.
@@ -229,15 +238,15 @@ window.VL_DATA = {
     const fr = (label, body) => `<tr><td>${esc(label)}</td><td>${body}</td></tr>`;
     const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => check(v.days.includes(d), d)).join("");
     const editor = sec("Venue") + `<table class="fields">` +
-      fr("Name", `<div class="row">${frame(v.name, "calc(100% - 110px)")}${check(v.favourite, "Favourite")}</div>`) +
+      fr("Name", `<div class="row">${frame(v.name, null, false, "grow")}${check(v.favourite, "Favourite")}</div>`) +
       fr("Tags", `<div class="row">${frame(v.tags, "100%")}</div>`) +
       fr("Location", `<div class="row">${v.location ? frame(v.location, "100%") : frame("Ward 12, Plot 30, Lavender Beds, Mateus", "100%", true)}</div>` +
         `<div class="row"><span${r.travelIsCmd ? "" : ' class="dis"'}>${esc(r.travel)}</span>${btn("Copy travel", null, o.copyHover ? "hover" : "")}</div>`) +
       fr("Address", `<div class="row">${combo(D.worldLabel, 150)}${combo(v.district, 140)}${int(String(v.ward), 92)}${int(String(v.plot), 92)}</div>` +
         `<div class="row">${combo("House", 110)}</div>` +
         t("The address is optional - district, ward and plot build the travel command.", "dis nw")) +
-      fr("Website", `<div class="row">${frame(v.website, "calc(100% - 90px)")}${btn("Open")}${btn("Copy")}</div>`) +
-      fr("Discord", `<div class="row">${frame(v.discord, "calc(100% - 90px)")}${btn("Open")}${btn("Copy")}</div>`) +
+      fr("Website", `<div class="row">${frame(v.website, null, false, "grow")}${btn("Open")}${btn("Copy")}</div>`) +
+      fr("Discord", `<div class="row">${frame(v.discord, null, false, "grow")}${btn("Open")}${btn("Copy")}</div>`) +
       fr("Opens", `<div class="row">${frame(v.opens, 78)}${combo(D.zones[0], 272)}<span class="dis">(${esc(r.len)} session)</span></div>`) +
       fr("Closes", `<div class="row">${frame(v.closes, 78)}${combo(D.zones[0], 272)}</div>`) +
       fr("Days", `<div class="row" style="gap:4px 8px">${days}<span class="dis">${esc(D.daysLabel)}</span></div>`) +
@@ -331,6 +340,8 @@ window.VL_DATA = {
       t("The opening and closing zone a venue made with New venue begins with. Existing venues keep theirs.", "dis nw") +
       `<div class="sp"></div><div class="row">${check(true, "24-hour clock")}</div>` +
       `<div class="sp"></div>${t("Board clock now: " + D.boardZoneText, "dis")}` +
+      sec("Window") +
+      `<div class="row">${check(false, "Frosted window")}<span class="dis">(?)</span></div>` +
       sec("Opens-soon alerts") +
       `<div class="row">${check(true, "Alert before a favourite opens", "alerts-check")}</div>` +
       `<div class="row">${int("15", 110)}<span>minutes before</span></div>` +

@@ -1,22 +1,24 @@
-/* Mock-up chrome for VenueLedger. MainWindow.cs pushes no colours or styles, so the window is drawn in an
-   approximation of the stock Dalamud ImGui dark style. Mock-up only, not a game capture. */
+/* Mock-up chrome for VenueLedger. MainWindow.cs pushes the family look in PreDraw (KosTheme.PushWindow(
+   KosAccent.KosMos, material: true), frosted off by default), so the window is drawn with KosLib's MaterialKos roles
+   for KosMos (dark); MaterialKos buttons and switches come from kos.css. Mock-up only, not a game capture. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
   --line: 17px;
   --frame-h: 21px;
-  --text: #ffffff;
-  --dis: #808080;
-  --border: rgba(110, 110, 128, 0.5);
-  --frame: #1d2e46;
-  --frame-hover: #2b4a73;
-  --button: #2a4b74;
-  --button-hover: #3b6aa3;
-  --header: #22405f;
-  --header-hover: #2f5a8c;
-  --check: #4296fa;
-  --title: #294a7a;
-  --tab: #2e4f7a;
-  --tab-active: #3367ad;
+  --text: #dde2f1;                     /* OnSurface */
+  --dis: rgba(190, 198, 220, 0.78);    /* TextDisabled: OnSurfaceVariant */
+  --border: #3f4759;                   /* Border: OutlineVariant */
+  --frame: #303540;                    /* FrameBg: SurfaceContainerHighest */
+  --frame-hover: #3a404c;
+  --button: #653c39;                   /* Button: SecondaryContainer */
+  --button-hover: #7d5450;             /* ButtonHovered */
+  --button-active: #8e625d;            /* ButtonActive */
+  --header: rgba(101, 60, 57, 0.55);   /* Header: SecondaryContainer at 55% */
+  --header-hover: #2f3542;             /* HeaderHovered */
+  --check: #ffb3ad;                    /* CheckMark: Primary */
+  --title: #252a35;                    /* TitleBgActive: SurfaceContainerHigh */
+  --tab: #1b202a;
+  --tab-active: #653c39;               /* TabActive: SecondaryContainer */
 }
 body {
   position: relative;
@@ -105,29 +107,29 @@ body {
 /* ---------------------------------------------------------------- ImGui window */
 .win {
   position: absolute;
-  background: rgba(15, 15, 15, 0.96);
+  background: rgba(14, 19, 30, 0.95);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 12px;
   box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
 }
 .titlebar {
-  height: 22px;
+  height: 25px;
   flex: none;
   display: flex;
   align-items: center;
-  padding: 0 8px;
+  padding: 0 10px;
   background: var(--title);
-  border-radius: 4px 4px 0 0;
-  line-height: 22px;
+  border-radius: 11px 11px 0 0;
+  line-height: 25px;
 }
-.titlebar .x { margin-left: auto; width: 16px; text-align: center; font-size: 13px; color: #fff; }
+.titlebar .x { margin-left: auto; width: 16px; text-align: center; font-size: 13px; color: #bec6dc; }
 .wbody { flex: 1; padding: 8px; display: flex; flex-direction: column; min-height: 0; position: relative; overflow: hidden; }
 .wbody.overflow { padding-right: 22px; }
 .grip {
-  position: absolute; right: 1px; bottom: 1px; width: 14px; height: 14px;
-  background: linear-gradient(135deg, transparent 50%, rgba(66, 150, 250, 0.25) 50%);
+  position: absolute; right: 3px; bottom: 3px; width: 12px; height: 12px; border-radius: 0 0 9px 0;
+  background: linear-gradient(135deg, transparent 50%, rgba(255, 179, 173, 0.35) 50%);
 }
 
 .dis { color: var(--dis); }
@@ -137,33 +139,34 @@ body {
 .sep { height: 1px; background: var(--border); margin: 4px 0; flex: none; }
 .row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; min-height: var(--frame-h); }
 .row > * { flex: none; }
+.row > .frame.grow { flex: 1 1 auto; min-width: 0; } /* SetNextItemWidth(-(the buttons after it)) */
 .sp { height: 4px; flex: none; }
 .section { margin-top: 4px; line-height: var(--line); }
 
 .tabbar { display: flex; gap: 4px; flex: none; border-bottom: 1px solid var(--tab-active); margin: 2px 0 4px; }
-.tab { padding: 0 9px; line-height: 20px; height: 20px; background: var(--tab); border-radius: 4px 4px 0 0; }
+.tab { padding: 0 10px; line-height: 20px; height: 20px; background: var(--tab); border-radius: 6px 6px 0 0; }
 .tab.sel { background: var(--tab-active); }
 
 .frame {
   display: inline-flex; align-items: center;
-  height: var(--frame-h); padding: 0 4px; background: var(--frame); border-radius: 0;
+  height: var(--frame-h); padding: 0 7px; background: var(--frame); border-radius: 6px;
   white-space: nowrap; overflow: hidden;
 }
 .frame.hint { color: var(--dis); }
-.frame.multi { align-items: flex-start; padding: 3px 4px; white-space: pre; line-height: var(--line); }
+.frame.multi { align-items: flex-start; padding: 3px 7px; white-space: pre; line-height: var(--line); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
   height: var(--frame-h); padding: 0 6px; background: var(--button); white-space: nowrap;
 }
 .btn.hover { background: var(--button-hover); }
 .btn.dis-btn { opacity: 0.5; }
-.combo { display: inline-flex; height: var(--frame-h); background: var(--frame); white-space: nowrap; overflow: hidden; }
-.combo .v { flex: 1; padding: 0 4px; line-height: var(--frame-h); overflow: hidden; }
-.combo .a { flex: none; width: var(--frame-h); background: var(--button); display: flex; align-items: center; justify-content: center; font-size: 9px; }
+.combo { display: inline-flex; height: var(--frame-h); background: var(--frame); white-space: nowrap; overflow: hidden; border-radius: 6px; }
+.combo .v { flex: 1; padding: 0 7px; line-height: var(--frame-h); overflow: hidden; }
+.combo .a { flex: none; width: var(--frame-h); background: var(--button); display: flex; align-items: center; justify-content: center; font-size: 8px; border-radius: 0 6px 6px 0; }
 .combo.open .a { background: var(--button-hover); }
 .int { display: inline-flex; height: var(--frame-h); gap: 4px; }
-.int .v { flex: 1; background: var(--frame); padding: 0 4px; line-height: var(--frame-h); }
-.int .pm { width: var(--frame-h); background: var(--button); text-align: center; line-height: var(--frame-h); }
+.int .v { flex: 1; background: var(--frame); padding: 0 7px; line-height: var(--frame-h); border-radius: 6px; }
+.int .pm { width: var(--frame-h); background: var(--button); text-align: center; line-height: var(--frame-h); border-radius: 6px; }
 .check { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .check .box { width: var(--frame-h); height: var(--frame-h); background: var(--frame); position: relative; flex: none; }
 .check.on .box::after {
@@ -171,41 +174,41 @@ body {
   border: solid var(--check); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
 }
 .check.dis-chk { opacity: 0.5; }
-.selectable { line-height: var(--line); padding: 0 2px; margin: 0 -2px; white-space: nowrap; overflow: hidden; }
+.selectable { line-height: var(--line); padding: 0 2px; margin: 0 -2px; white-space: nowrap; overflow: hidden; border-radius: 4px; }
 .selectable.on { background: var(--header); }
 .selectable.hover { background: var(--header-hover); }
 .ind { padding-left: 10px; }
 .ind24 { padding-left: 24px; }
 
-.child { border: 1px solid var(--border); border-radius: 0; padding: 8px; position: relative; overflow: hidden; }
+.child { border: 1px solid var(--border); border-radius: 12px; padding: 8px; position: relative; overflow: hidden; }
 .child.scroll { overflow-y: hidden; }
-.scrollbar { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; background: rgba(5, 5, 5, 0.53); }
-.scrollbar .thumb { position: absolute; left: 3px; right: 3px; background: #4f4f4f; border-radius: 7px; }
+.scrollbar { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; background: transparent; } /* ScrollbarBg: clear */
+.scrollbar .thumb { position: absolute; left: 3px; right: 3px; background: rgba(136, 145, 165, 0.5); border-radius: 7px; } /* Outline at 50% */
 
 .fields { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
 .fields td { vertical-align: top; padding: 0 0 4px 0; }
 .fields td:first-child { width: 90px; padding-left: 0; line-height: var(--line); color: var(--dis); }
 
 .btable { border-collapse: collapse; width: 100%; table-layout: fixed; }
-.btable th { text-align: left; font-weight: normal; background: #303033; line-height: 20px; padding: 0 4px; }
+.btable th { text-align: left; font-weight: normal; background: #252a35; line-height: 20px; padding: 0 4px; }
 .btable td { padding: 2px 4px; vertical-align: top; line-height: var(--line); white-space: nowrap; overflow: hidden; }
-.btable th + th, .btable td + td { border-left: 1px solid #3a3a3f; }
-.btable tr:nth-child(odd) td { background: rgba(255, 255, 255, 0.06); }
-.strip { position: relative; width: 160px; height: 16px; background: var(--frame); border: 1px solid var(--border); margin: 0; }
+.btable th + th, .btable td + td { border-left: 1px solid rgba(63, 71, 89, 0.5); }
+.btable tr:nth-child(odd) td { background: rgba(221, 226, 241, 0.04); }
+.strip { position: relative; width: 160px; height: 16px; background: var(--frame); border: 1px solid var(--border); margin: 0; } /* drawn: FrameBg, Border */
 .strip .g { position: absolute; top: 1px; bottom: 1px; width: 1px; background: var(--border); }
 .strip .seg { position: absolute; top: 2px; bottom: 2px; background: var(--button-hover); }
-.strip .seg.live { background: #0f87fa; }
-.strip .now { position: absolute; top: 0; bottom: 0; width: 1.5px; background: #fff; }
+.strip .seg.live { background: var(--button-active); }
+.strip .now { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--text); }
 
 .popup {
-  position: absolute; z-index: 60; background: rgba(20, 20, 20, 0.96);
-  border: 1px solid var(--border); padding: 4px 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  position: absolute; z-index: 60; background: rgba(27, 32, 42, 0.98);
+  border: 1px solid var(--border); border-radius: 8px; padding: 4px 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 .popup div { line-height: var(--line); padding: 0 8px; white-space: nowrap; }
 .popup div.on { background: var(--header); }
 .popup div.hover { background: var(--header-hover); }
 .tooltip {
-  position: absolute; z-index: 70; background: rgba(20, 20, 20, 0.96); border: 1px solid var(--border);
+  position: absolute; z-index: 70; background: rgba(27, 32, 42, 0.98); border: 1px solid var(--border); border-radius: 8px;
   padding: 4px 8px; line-height: var(--line); white-space: pre; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
 

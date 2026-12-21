@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <title>Mock-up walkthrough: VenueLedger</title>
     <link rel="stylesheet" href="../../screenshots/src/common.css" />
+    <link rel="stylesheet" href="../../screenshots/src/kos.css" />
     <style>
       #app { position: absolute; inset: 0; }
       .toast { transition: none; }
@@ -16,6 +17,7 @@
     <div id="fx"></div>
     <div class="caption" id="caption"></div>
     <div class="cursor" id="cursor"></div>
+    <script src="../../screenshots/src/kos.js"></script>
     <script src="../../screenshots/src/vl.js"></script>
     <script>
       // One sample instant for every beat: the stills' 20:45:00 IST (2026-11-17 15:15 UTC). The clock starts 11 s
@@ -72,7 +74,7 @@
       function target(name) {
         const q = (sel) => app.querySelector(sel);
         switch (name) {
-          case "copy": return [...app.querySelectorAll(".btn")].find((b) => b.textContent === "Copy travel");
+          case "copy": return app.querySelector('[data-label="Copy travel"]');
           case "board": return q('[data-tab="1"]');
           case "show": return q(".child .combo");
           case "next12": return document.querySelector("body > .popup div:nth-child(3)");
