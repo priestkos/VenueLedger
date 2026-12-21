@@ -1,0 +1,29 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Description>Every venue you know, on one clock: addresses with a Lifestream travel command, opening hours in each venue's own timezone, and a Board that shows what is open now and next in your time. Favourites can alert you before they open (off until you turn it on; a toast and/or a line in your own chat, nothing is sent). Import listing lines through a preview that adds nothing until you tick it; filter by open now, next 12 hours, favourites or tag; export the list as text. With Doorbell14 loaded, the two link up over IPC. /venue opens the window.</Description>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="VenueLedger.Tests/**" />
+    <None Remove="VenueLedger.Tests/**" />
+    <!-- Dalamud shows a dev plugin's icon from images/icon.png beside the DLL -->
+    <Content Include="images\icon.png" Link="images\icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+  </ItemGroup>
+  <PropertyGroup>
+    <Author>PriestKos</Author>
+    <Authors>PriestKos</Authors>
+    <Name>VenueLedger</Name>
+    <Punchline>Every venue you know, on one clock.</Punchline>
+    <RepoUrl>https://github.com/priestkos/VenueLedger</RepoUrl>
+    <IconUrl>https://raw.githubusercontent.com/priestkos/VenueLedger/main/images/icon.png</IconUrl>
+    <Tags>venue;housing;roleplay;schedule;timezone;utility</Tags>
+  </PropertyGroup>
+</Project>

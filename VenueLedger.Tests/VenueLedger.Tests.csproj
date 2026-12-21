@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>VenueLedger.LogicTests</RootNamespace>
+    <AssemblyName>VenueLedger.LogicTests</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <!-- The real logic files, compiled as-is. Configuration.cs needs only the IPluginConfiguration stub. -->
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="DalamudStubs.cs" />
+    <Compile Include="../Configuration.cs" />
+    <Compile Include="../Venue.cs" />
+    <Compile Include="../Schedule.cs" />
+    <Compile Include="FeatureTests.cs" />
+    <Compile Include="ReviewFixTests.cs" />
+    <Compile Include="ApartmentTravelTests.cs" />
+    <Compile Include="../Alerts.cs" />
+    <Compile Include="../Worlds.cs" />
+    <Compile Include="../Import.cs" />
+    <Compile Include="../LedgerTools.cs" />
+    <Compile Include="../LedgerLink.cs" />
+    <Compile Include="DoorbellLinkTests.cs" />
+    <!-- settings import from KosHome's and the first standalone's files -->
+    <Compile Include="../SettingsJson.cs" />
+    <Compile Include="SettingsImportTests.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+</Project>
