@@ -77,9 +77,9 @@ public sealed class Plugin : IDalamudPlugin
 
         commandRegistered = TryAddCommand();
         if (!commandRegistered)
-            Log.Warning("[VenueLedger] " + CommandName + " is taken (KosHome's VenueLedger app, until KosHome stops it); trying again every second");
+            Log.Warning(CommandName + " is taken (KosHome's VenueLedger app, until KosHome stops it); trying again every second");
 
-        Log.Info("[VenueLedger] loaded with " + configuration.Venues.Count.ToString(CultureInfo.InvariantCulture) +
+        Log.Info("loaded with " + configuration.Venues.Count.ToString(CultureInfo.InvariantCulture) +
                  " venues, board clock " + ZoneBook.Describe(ZoneBook.Resolve(configuration.BoardZone), DateTimeOffset.UtcNow) + ".");
     }
 
@@ -113,7 +113,7 @@ public sealed class Plugin : IDalamudPlugin
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[VenueLedger] could not write to the clipboard.");
+            Log.Error(ex, "could not write to the clipboard.");
         }
     }
 
@@ -127,9 +127,9 @@ public sealed class Plugin : IDalamudPlugin
         {
             nextCommandTry = DateTime.UtcNow.AddSeconds(1);
             if (commandRegistered = TryAddCommand())
-                Log.Info("[VenueLedger] " + CommandName + " registered.");
+                Log.Info(CommandName + " registered.");
             else if (++commandTries == CommandTriesMax)
-                Log.Warning("[VenueLedger] " + CommandName + " is still taken after 30 tries; open VenueLedger from /xlplugins until the game restarts.");
+                Log.Warning(CommandName + " is still taken after 30 tries; open VenueLedger from /xlplugins until the game restarts.");
         }
 
         if (!configuration.AlertsEnabled) return;
@@ -146,7 +146,7 @@ public sealed class Plugin : IDalamudPlugin
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[VenueLedger] the opens-soon check failed.");
+            Log.Error(ex, "the opens-soon check failed.");
         }
     }
 
@@ -187,7 +187,7 @@ public sealed class Plugin : IDalamudPlugin
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[VenueLedger] could not read the World sheet; the world field stays free text.");
+            Log.Error(ex, "could not read the World sheet; the world field stays free text.");
             worldBook = WorldBook.From(Array.Empty<WorldRow>());
         }
 
@@ -289,12 +289,12 @@ public sealed class Plugin : IDalamudPlugin
             var path = Exporter.UniquePath(directory, Exporter.FileName(DateTimeOffset.UtcNow));
             File.WriteAllText(path, text, new UTF8Encoding(false));
 
-            Log.Info("[VenueLedger] exported to " + path);
+            Log.Info("exported to " + path);
             return path;
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[VenueLedger] could not write the export file.");
+            Log.Error(ex, "could not write the export file.");
             return null;
         }
     }
@@ -307,7 +307,7 @@ public sealed class Plugin : IDalamudPlugin
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[VenueLedger] could not save the configuration.");
+            Log.Error(ex, "could not save the configuration.");
         }
     }
 

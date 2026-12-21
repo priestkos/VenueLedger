@@ -37,7 +37,7 @@ internal sealed class LedgerIpc : IDisposable
             var id = LedgerLink.Add(config, json, name, out var added);
             if (added is not null)
             {
-                Plugin.Log.Info("[VenueLedger] Doorbell14 added a venue at " + added.Location + ".");
+                Plugin.Log.Info("Doorbell14 added a venue at " + added.Location + ".");
                 changed();
             }
 
@@ -54,7 +54,7 @@ internal sealed class LedgerIpc : IDisposable
         }
         catch (Exception ex)
         {
-            Plugin.Log.Error(ex, "[VenueLedger] could not answer Doorbell14.");
+            Plugin.Log.Error(ex, "could not answer Doorbell14.");
             return string.Empty;
         }
     }
