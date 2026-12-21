@@ -165,7 +165,7 @@ public sealed class Plugin : IDalamudPlugin
         }
 
         if (channel is AlertChannel.Chat or AlertChannel.Both)
-            ChatGui.Print("[Venue Ledger] " + alert.Text, "VenueLedger");
+            ChatGui.Print(alert.Text, "VenueLedger");
     }
 
     /// <summary>
@@ -228,12 +228,12 @@ public sealed class Plugin : IDalamudPlugin
             {
                 if (board.Rows.Count == 0)
                 {
-                    ChatGui.Print("[Venue Ledger] the ledger is empty.", "VenueLedger");
+                    ChatGui.Print("The ledger is empty.", "VenueLedger");
                     return;
                 }
 
                 QueueCopy(Exporter.Build(board, options));
-                ChatGui.Print("[Venue Ledger] copied " + board.Rows.Count.ToString(CultureInfo.InvariantCulture) +
+                ChatGui.Print("Copied " + board.Rows.Count.ToString(CultureInfo.InvariantCulture) +
                               " venues to the clipboard.", "VenueLedger");
                 return;
             }
@@ -242,14 +242,14 @@ public sealed class Plugin : IDalamudPlugin
             {
                 if (board.Rows.Count == 0)
                 {
-                    ChatGui.Print("[Venue Ledger] the ledger is empty.", "VenueLedger");
+                    ChatGui.Print("The ledger is empty.", "VenueLedger");
                     return;
                 }
 
                 var path = ExportToFile(Exporter.Build(board, options));
                 ChatGui.Print(path is null
-                    ? "[Venue Ledger] the export failed - see /xllog."
-                    : "[Venue Ledger] saved " + path, "VenueLedger");
+                    ? "The export failed - see /xllog."
+                    : "Saved " + path, "VenueLedger");
                 return;
             }
 
@@ -257,7 +257,7 @@ public sealed class Plugin : IDalamudPlugin
             {
                 if (board.Rows.Count == 0)
                 {
-                    ChatGui.Print("[Venue Ledger] the ledger is empty.", "VenueLedger");
+                    ChatGui.Print("The ledger is empty.", "VenueLedger");
                     return;
                 }
 
@@ -274,7 +274,7 @@ public sealed class Plugin : IDalamudPlugin
                 return;
 
             default:
-                ChatGui.Print("[Venue Ledger] unknown argument \"" + args + "\". Try /venue help.", "VenueLedger");
+                ChatGui.Print("Unknown argument \"" + args + "\". Try /venue help.", "VenueLedger");
                 return;
         }
     }

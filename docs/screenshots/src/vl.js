@@ -233,7 +233,7 @@ window.VL_DATA = {
       fr("Tags", `<div class="row">${frame(v.tags, "100%")}</div>`) +
       fr("Location", `<div class="row">${v.location ? frame(v.location, "100%") : frame("Ward 12, Plot 30, Lavender Beds, Mateus", "100%", true)}</div>` +
         `<div class="row"><span${r.travelIsCmd ? "" : ' class="dis"'}>${esc(r.travel)}</span>${btn("Copy travel", null, o.copyHover ? "hover" : "")}</div>`) +
-      fr("Address", `<div class="row">${combo(D.worldLabel, 150)}${combo(v.district, 140)}${int(String(v.ward), 64)}${int(String(v.plot), 64)}</div>` +
+      fr("Address", `<div class="row">${combo(D.worldLabel, 150)}${combo(v.district, 140)}${int(String(v.ward), 92)}${int(String(v.plot), 92)}</div>` +
         `<div class="row">${combo("House", 110)}</div>` +
         t("The address is optional - district, ward and plot build the travel command.", "dis nw")) +
       fr("Website", `<div class="row">${frame(v.website, "calc(100% - 90px)")}${btn("Open")}${btn("Copy")}</div>`) +
@@ -313,7 +313,7 @@ window.VL_DATA = {
       `<div class="row">${btn("Preview", 100, "preview-btn")}${btn("Clear", 80)}` +
       (previewed ? `<span class="dis">Listing lines: ${nNew} new, ${nChanged} changed, ${nDup} already in the ledger, ${nRefused} refused.</span>` : "") + `</div>` +
       (previewed
-        ? `<div class="child" data-fill="40" style="flex:none">${items}<div class="sp"></div>${t("Refused (nothing was guessed):")}` +
+        ? `<div class="child" data-fill="69" style="flex:none">${items}<div class="sp"></div>${t("Refused (nothing was guessed):")}` +
           D.importProblems.map((p) => `<div class="refused" style="line-height:var(--line);white-space:normal">${esc(p)}</div>`).join("") + `</div>` +
           `<div class="sp"></div><div class="row">${btn("Apply " + ticked + " ticked", 140)}</div>`
         : "");
@@ -355,8 +355,8 @@ window.VL_DATA = {
         const top = el.getBoundingClientRect().top;
         el.style.height = `${Math.max(80, bottom - top - Number(el.dataset.fill))}px`;
       });
-      // Content past the window's bottom (the Import tab sizes its list avail.Y - 40, then the footer follows): ImGui
-      // gives the window itself a scrollbar, scrolled to the top.
+      // Content past the window's bottom: ImGui gives the window itself a scrollbar, scrolled to the top. (The Import
+      // list is avail.Y - 44 - FrameHeightWithSpacing = 44 + 21 + 4, so the Apply row and the footer fit below it.)
       const full = body.scrollHeight, client = body.clientHeight;
       if (full > client + 1) {
         body.classList.add("overflow");

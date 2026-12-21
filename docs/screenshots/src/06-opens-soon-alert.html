@@ -21,7 +21,7 @@
         `<div class="chat" style="left:12px;bottom:56px;width:860px">` +
         `<div class="ln">/venue list</div>` +
         list.map((l) => `<div class="ln echo">${VL.esc(l)}</div>`).join("") +
-        `<div class="ln echo">${VL.esc("[VenueLedger] [Venue Ledger] " + alert)}</div></div>` +
+        `<div class="ln echo">${VL.esc("[VenueLedger] " + alert)}</div></div>` +
         `<div class="toast" style="right:24px;bottom:64px"><div class="head"><span class="ico">i</span><span class="title">Venue Ledger</span></div>` +
         `<div class="body">${VL.esc(alert)}</div><div class="bar" style="width:96%"></div></div>`;
     </script>

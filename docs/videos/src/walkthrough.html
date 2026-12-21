@@ -134,7 +134,7 @@
           const a = Math.min(1, (t - ALERT_AT) / 0.4);
           const text = VL.D.alerts[0];
           fx.innerHTML +=
-            `<div class="chat" style="left:12px;bottom:72px;width:620px;opacity:${a}"><div class="ln echo">${VL.esc("[VenueLedger] [Venue Ledger] " + text)}</div></div>` +
+            `<div class="chat" style="left:12px;bottom:72px;width:620px;opacity:${a}"><div class="ln echo">${VL.esc("[VenueLedger] " + text)}</div></div>` +
             `<div class="toast" style="right:${24 - (1 - ease(a)) * 380}px;bottom:72px;opacity:${a}"><div class="head"><span class="ico">i</span><span class="title">Venue Ledger</span></div>` +
             `<div class="body">${VL.esc(text)}</div><div class="bar" style="width:${100 * (1 - (t - ALERT_AT) / 30)}%"></div></div>`;
         }

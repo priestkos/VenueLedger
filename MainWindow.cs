@@ -523,7 +523,8 @@ public sealed class MainWindow : Window, IDisposable
             }
 
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(64f * scale);
+            // InputInt's -/+ buttons take two frame heights; 92 px leaves room for two digits.
+            ImGui.SetNextItemWidth(92f * scale);
             var ward = venue.Ward;
             if (ImGui.InputInt("##ward", ref ward, 1, 5))
             {
@@ -537,7 +538,7 @@ public sealed class MainWindow : Window, IDisposable
             if (venue.Kind != PropertyKind.Apartment)
             {
                 ImGui.SameLine();
-                ImGui.SetNextItemWidth(64f * scale);
+                ImGui.SetNextItemWidth(92f * scale);
                 var plot = venue.Plot;
                 if (ImGui.InputInt("##plot", ref plot, 1, 5))
                 {
@@ -1206,7 +1207,8 @@ public sealed class MainWindow : Window, IDisposable
                            preview.Count(ImportKind.Duplicate).ToString(CultureInfo.InvariantCulture) + " already in the ledger, " +
                            preview.Problems.Count.ToString(CultureInfo.InvariantCulture) + " refused.");
 
-        var listHeight = MathF.Max(80f, ImGui.GetContentRegionAvail().Y - 40f * scale);
+        // Below the list: the Apply row, then the footer (44 px, as the Ledger and Board tabs leave for it).
+        var listHeight = MathF.Max(80f, ImGui.GetContentRegionAvail().Y - 44f * scale - ImGui.GetFrameHeightWithSpacing());
         using (var list = ImRaii.Child("##importpreview", new Vector2(0, listHeight), true))
         {
             if (list.Success)
