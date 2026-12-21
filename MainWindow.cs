@@ -4,16 +4,20 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
+using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Utility;
+using KosLib;
 
 namespace VenueLedger;
 
 /// <summary>
 /// One window, three faces: the ledger (list + editor), the board (every venue projected onto one clock)
-/// and the export (the exact text that will be pasted elsewhere).
+/// and the export (the exact text that will be pasted elsewhere). The family look: KosLib's KosMos material window
+/// theme (pushed in PreDraw, popped in PostDraw), its section headers, Material buttons and switches.
 /// </summary>
 public sealed class MainWindow : Window, IDisposable
 {
@@ -69,6 +73,8 @@ public sealed class MainWindow : Window, IDisposable
 
     private string worldFilter = string.Empty;
 
+    private KosTheme.Scope? windowTheme;
+
     // ---- import tab
     private string importText = string.Empty;
     private ImportPreview? importPreview;
@@ -101,6 +107,22 @@ public sealed class MainWindow : Window, IDisposable
 
     public void Dispose()
     {
+        windowTheme?.Dispose();
+        windowTheme = null;
+    }
+
+    public override void PreDraw()
+    {
+        windowTheme?.Dispose();
+        var frosted = config.FrostedWindow;
+        AllowBackgroundBlur = !frosted; // the frosted look draws its own blur
+        windowTheme = KosTheme.PushWindow(KosAccent.KosMos, material: true, frosted: frosted);
+    }
+
+    public override void PostDraw()
+    {
+        windowTheme?.Dispose();
+        windowTheme = null;
     }
 
     public override void OnClose() => Save();
@@ -126,6 +148,7 @@ public sealed class MainWindow : Window, IDisposable
 
     public override void Draw()
     {
+        KosTheme.Frost();
         var now = DateTimeOffset.UtcNow;
 
         // Typing saves on blur, but a window closed mid-word must not lose the edit: flush a
@@ -231,8 +254,8 @@ public sealed class MainWindow : Window, IDisposable
 
         if (config.Venues.Count == 0)
         {
-            ImGui.TextDisabled("No venues yet.");
-            ImGui.TextDisabled("Press New venue to start one.");
+            Kos.EmptyState("No venues yet.");
+            Kos.EmptyState("Press New venue to start one.");
             return;
         }
 
@@ -275,7 +298,7 @@ public sealed class MainWindow : Window, IDisposable
 
         if (shown == 0)
         {
-            ImGui.TextDisabled(filter.Length > 0 ? "Nothing matches \"" + filter + "\"." : "Nothing matches the filter.");
+            Kos.EmptyState(filter.Length > 0 ? "Nothing matches \"" + filter + "\"." : "Nothing matches the filter.");
         }
     }
 
@@ -421,7 +444,7 @@ public sealed class MainWindow : Window, IDisposable
         if (venue is null)
         {
             Section("Venue");
-            ImGui.TextDisabled("Select a venue on the left, or create one with New venue.");
+            Kos.EmptyState("Select a venue on the left, or create one with New venue.");
             return;
         }
 
@@ -441,7 +464,8 @@ public sealed class MainWindow : Window, IDisposable
         // ---- name
         FieldRow("Name", () =>
         {
-            ImGui.SetNextItemWidth(-110f * ImGuiHelpers.GlobalScale);
+            // Leave room for the Favourite switch beside it (its real width, so it never clips).
+            ImGui.SetNextItemWidth(-(ImGui.GetStyle().ItemSpacing.X + SwitchWidth("Favourite")));
             var name = venue.Name;
             if (ImGui.InputText("##name", ref name, NameMax))
             {
@@ -453,7 +477,7 @@ public sealed class MainWindow : Window, IDisposable
 
             ImGui.SameLine();
             var favourite = venue.Favourite;
-            if (ImGui.Checkbox("Favourite", ref favourite))
+            if (MaterialKos.Switch("Favourite", ref favourite))
             {
                 venue.Favourite = favourite;
                 Save();
@@ -582,7 +606,7 @@ public sealed class MainWindow : Window, IDisposable
             {
                 ImGui.SameLine();
                 var subdivision = venue.Subdivision;
-                if (ImGui.Checkbox("Subdivision", ref subdivision))
+                if (MaterialKos.Switch("Subdivision", ref subdivision))
                 {
                     venue.Subdivision = subdivision;
                     Save();
@@ -596,13 +620,13 @@ public sealed class MainWindow : Window, IDisposable
                 : "The address is optional - district, ward and plot build the travel command.");
 
             var warning = worlds().DataCentreWarning(venue.World, currentWorld());
-            if (warning is not null) ImGui.TextUnformatted(warning);
+            if (warning is not null) Kos.Callout(warning, ImGuiColors.DalamudYellow);
         });
 
         // ---- website
         FieldRow("Website", () =>
         {
-            ImGui.SetNextItemWidth(-90f * ImGuiHelpers.GlobalScale);
+            ImGui.SetNextItemWidth(-LinkButtonsWidth());
             var website = venue.Website;
             if (ImGui.InputTextWithHint("##website", "https://", ref website, UrlMax))
             {
@@ -612,16 +636,16 @@ public sealed class MainWindow : Window, IDisposable
 
             CommitEdit();
             ImGui.SameLine();
-            if (ImGui.Button("Open##website")) OpenLink(venue.Website);
+            if (MaterialKos.Button("Open##website", MaterialButton.Tonal, FontAwesomeIcon.ExternalLinkAlt)) OpenLink(venue.Website);
 
             ImGui.SameLine();
-            if (ImGui.Button("Copy##website")) Copy(venue.Website, "Website copied.");
+            if (MaterialKos.Button("Copy##website", MaterialButton.Text, FontAwesomeIcon.Copy)) Copy(venue.Website, "Website copied.");
         });
 
         // ---- discord
         FieldRow("Discord", () =>
         {
-            ImGui.SetNextItemWidth(-90f * ImGuiHelpers.GlobalScale);
+            ImGui.SetNextItemWidth(-LinkButtonsWidth());
             var discord = venue.Discord;
             if (ImGui.InputTextWithHint("##discord", "https://discord.gg/", ref discord, UrlMax))
             {
@@ -631,10 +655,10 @@ public sealed class MainWindow : Window, IDisposable
 
             CommitEdit();
             ImGui.SameLine();
-            if (ImGui.Button("Open##discord")) OpenLink(venue.Discord);
+            if (MaterialKos.Button("Open##discord", MaterialButton.Tonal, FontAwesomeIcon.ExternalLinkAlt)) OpenLink(venue.Discord);
 
             ImGui.SameLine();
-            if (ImGui.Button("Copy##discord")) Copy(venue.Discord, "Discord invite copied.");
+            if (MaterialKos.Button("Copy##discord", MaterialButton.Text, FontAwesomeIcon.Copy)) Copy(venue.Discord, "Discord invite copied.");
         });
 
         // ---- hours
@@ -731,7 +755,7 @@ public sealed class MainWindow : Window, IDisposable
         foreach (var day in Weekdays.Order)
         {
             var on = Weekdays.Includes(venue.Days, day);
-            if (ImGui.Checkbox(Weekdays.Short(day) + "##day" + (int)day, ref on))
+            if (MaterialKos.Switch(Weekdays.Short(day) + "##day" + (int)day, ref on))
             {
                 venue.Days = Weekdays.Set(venue.Days, day, on);
                 Save();
@@ -741,7 +765,10 @@ public sealed class MainWindow : Window, IDisposable
         }
 
         var zone = ZoneBook.Resolve(venue.OpenZone);
-        ImGui.TextDisabled("(" + ZoneBook.Label(zone) + " days)");
+        var daysNote = "(" + ZoneBook.Label(zone) + " days)";
+        // The switches are wider than checkboxes: when the note no longer fits after Sun, it goes on the next line.
+        if (ImGui.CalcTextSize(daysNote).X > ImGui.GetContentRegionAvail().X) ImGui.NewLine();
+        ImGui.TextDisabled(daysNote);
         if (ImGui.IsItemHovered())
         {
             ImGui.SetTooltip("Days are read in the opening time's zone: a Friday 22:00-02:00 session is Friday's,\n" +
@@ -853,7 +880,7 @@ public sealed class MainWindow : Window, IDisposable
         ImGui.SameLine();
         using (ImRaii.Disabled(preview.Length == 0))
         {
-            if (ImGui.Button("Copy travel##travel"))
+            if (MaterialKos.Button("Copy travel##travel", MaterialButton.Tonal, FontAwesomeIcon.Copy))
             {
                 Copy(preview, command is null ? "Location copied." : "Lifestream command copied.");
             }
@@ -898,7 +925,7 @@ public sealed class MainWindow : Window, IDisposable
         Section("Board");
 
         var use24 = config.Use24Hour;
-        if (ImGui.Checkbox("24h", ref use24))
+        if (MaterialKos.Switch("24h", ref use24))
         {
             config.Use24Hour = use24;
             Save();
@@ -913,14 +940,14 @@ public sealed class MainWindow : Window, IDisposable
 
         if (board.Rows.Count == 0)
         {
-            ImGui.TextDisabled("Nothing to show yet - add a venue in the Ledger tab.");
+            Kos.EmptyState("Nothing to show yet - add a venue in the Ledger tab.");
             return;
         }
 
         var shownRows = boardRows.Get(board, boardCache.Sorted(), show, tagFilter, string.Empty, ListSort.Ledger, editVersion);
         if (shownRows.Count == 0)
         {
-            ImGui.TextDisabled("No venue matches the filter.");
+            Kos.EmptyState("No venue matches the filter.");
             return;
         }
 
@@ -1043,7 +1070,7 @@ public sealed class MainWindow : Window, IDisposable
         Section("Export");
 
         var includeTravel = config.IncludeTravelInExport;
-        if (ImGui.Checkbox("Include travel commands", ref includeTravel))
+        if (MaterialKos.Switch("Include travel commands", ref includeTravel))
         {
             config.IncludeTravelInExport = includeTravel;
             Save();
@@ -1051,7 +1078,7 @@ public sealed class MainWindow : Window, IDisposable
 
         ImGui.SameLine();
         var includeNotes = config.IncludeNotesInExport;
-        if (ImGui.Checkbox("Include notes", ref includeNotes))
+        if (MaterialKos.Switch("Include notes", ref includeNotes))
         {
             config.IncludeNotesInExport = includeNotes;
             Save();
@@ -1077,13 +1104,14 @@ public sealed class MainWindow : Window, IDisposable
 
         ImGui.Spacing();
 
-        if (ImGui.Button("Copy list", new Vector2(120f * ImGuiHelpers.GlobalScale, 0)))
+        // Below the preview: Spacing, this row (one frame height, as before) and the 44 px footer, inside the 96 px left.
+        if (MaterialKos.Button("Copy list", MaterialButton.Filled, FontAwesomeIcon.Copy))
         {
             Copy(text, "Full venue list copied.");
         }
 
         ImGui.SameLine();
-        if (ImGui.Button("Save .txt", new Vector2(120f * ImGuiHelpers.GlobalScale, 0)))
+        if (MaterialKos.Button("Save .txt", MaterialButton.Tonal, FontAwesomeIcon.Save))
         {
             var path = export(text);
             if (path is null)
@@ -1123,7 +1151,7 @@ public sealed class MainWindow : Window, IDisposable
 
         ImGui.Spacing();
         var use24 = config.Use24Hour;
-        if (ImGui.Checkbox("24-hour clock", ref use24))
+        if (MaterialKos.Switch("24-hour clock", ref use24))
         {
             config.Use24Hour = use24;
             Save();
@@ -1132,10 +1160,20 @@ public sealed class MainWindow : Window, IDisposable
         ImGui.Spacing();
         ImGui.TextDisabled("Board clock now: " + board.BoardZoneText);
 
+        Section("Window");
+        var frosted = config.FrostedWindow;
+        if (MaterialKos.Switch("Frosted window", ref frosted))
+        {
+            config.FrostedWindow = frosted;
+            Save();
+        }
+
+        Kos.HelpMarker("The game shows through the window, blurred.");
+
         Section("Opens-soon alerts");
 
         var alerts = config.AlertsEnabled;
-        if (ImGui.Checkbox("Alert before a favourite opens", ref alerts))
+        if (MaterialKos.Switch("Alert before a favourite opens", ref alerts))
         {
             config.AlertsEnabled = alerts;
             Save();
@@ -1187,11 +1225,11 @@ public sealed class MainWindow : Window, IDisposable
         if (ImGui.InputTextMultiline("##importtext", ref importText, 65536, new Vector2(-1, boxHeight)))
             importPreview = null;
 
-        if (ImGui.Button("Preview", new Vector2(100f * scale, 0)))
+        if (MaterialKos.Button("Preview", MaterialButton.Filled, FontAwesomeIcon.Eye))
             importPreview = Importer.Preview(importText, config.Venues, now);
 
         ImGui.SameLine();
-        if (ImGui.Button("Clear", new Vector2(80f * scale, 0)))
+        if (MaterialKos.Button("Clear", MaterialButton.Text, FontAwesomeIcon.Eraser))
         {
             importText = string.Empty;
             importPreview = null;
@@ -1207,7 +1245,8 @@ public sealed class MainWindow : Window, IDisposable
                            preview.Count(ImportKind.Duplicate).ToString(CultureInfo.InvariantCulture) + " already in the ledger, " +
                            preview.Problems.Count.ToString(CultureInfo.InvariantCulture) + " refused.");
 
-        // Below the list: the Apply row, then the footer (44 px, as the Ledger and Board tabs leave for it).
+        // Below the list: the Apply row, then the footer (44 px, as the Ledger and Board tabs leave for it). MaterialKos
+        // buttons are one frame height tall, like the stock ones, so the Apply row is still one frame row with spacing.
         var listHeight = MathF.Max(80f, ImGui.GetContentRegionAvail().Y - 44f * scale - ImGui.GetFrameHeightWithSpacing());
         using (var list = ImRaii.Child("##importpreview", new Vector2(0, listHeight), true))
         {
@@ -1226,7 +1265,7 @@ public sealed class MainWindow : Window, IDisposable
                     {
                         var selected = item.Selected;
                         var label = (item.Kind == ImportKind.New ? "add - " : "overwrite - ") + item.Venue.DisplayName;
-                        if (ImGui.Checkbox(label, ref selected)) item.Selected = selected;
+                        if (MaterialKos.Switch(label, ref selected)) item.Selected = selected;
 
                         if (ImGui.IsItemHovered())
                         {
@@ -1242,10 +1281,12 @@ public sealed class MainWindow : Window, IDisposable
                         }
                     }
 
-                    ImGui.Indent(24f * scale);
+                    // Under the switch's label: the track is 1.625 frame heights, then the inner spacing.
+                    var indent = MathF.Round(ImGui.GetFrameHeight() * 1.625f) + ImGui.GetStyle().ItemInnerSpacing.X;
+                    ImGui.Indent(indent);
                     ImGui.TextDisabled(ImportSummary(item.Venue));
                     if (item.Note.Length > 0) ImGui.TextDisabled(item.Note);
-                    ImGui.Unindent(24f * scale);
+                    ImGui.Unindent(indent);
 
                     ImGui.PopID();
                 }
@@ -1254,7 +1295,7 @@ public sealed class MainWindow : Window, IDisposable
                 {
                     ImGui.Spacing();
                     ImGui.TextUnformatted("Refused (nothing was guessed):");
-                    foreach (var problem in preview.Problems) ImGui.TextWrapped(problem);
+                    foreach (var problem in preview.Problems) Kos.Callout(problem, ImGuiColors.DalamudYellow);
                 }
             }
         }
@@ -1262,7 +1303,7 @@ public sealed class MainWindow : Window, IDisposable
         var ticked = preview.Items.Count(i => i.Selected && i.Kind != ImportKind.Duplicate);
         using (ImRaii.Disabled(ticked == 0))
         {
-            if (ImGui.Button("Apply " + ticked.ToString(CultureInfo.InvariantCulture) + " ticked", new Vector2(140f * scale, 0)))
+            if (MaterialKos.Button("Apply " + ticked.ToString(CultureInfo.InvariantCulture) + " ticked", MaterialButton.Filled, FontAwesomeIcon.Check))
             {
                 var applied = Importer.Apply(preview, config);
                 Save();
@@ -1286,9 +1327,8 @@ public sealed class MainWindow : Window, IDisposable
         ImGui.Spacing();
         ImGui.Separator();
 
-        var scale = ImGuiHelpers.GlobalScale;
-
-        if (ImGui.Button("New venue", new Vector2(120f * scale, 0)))
+        // One frame-height row of MaterialKos buttons (as tall as the stock ones were): the 44 px the tabs leave still holds.
+        if (MaterialKos.Button("New venue", MaterialButton.Filled, FontAwesomeIcon.Plus))
         {
             config.AddVenue();
             Save();
@@ -1301,7 +1341,7 @@ public sealed class MainWindow : Window, IDisposable
         ImGui.SameLine();
         using (ImRaii.Disabled(venue is null))
         {
-            if (ImGui.Button("Duplicate", new Vector2(100f * scale, 0)) && venue is not null)
+            if (MaterialKos.Button("Duplicate", MaterialButton.Tonal, FontAwesomeIcon.Clone) && venue is not null)
             {
                 var copyOf = venue.Copy();
                 config.Venues.Insert(config.Venues.IndexOf(venue) + 1, copyOf);
@@ -1314,12 +1354,12 @@ public sealed class MainWindow : Window, IDisposable
 
             if (!armed)
             {
-                if (ImGui.Button("Delete", new Vector2(80f * scale, 0)) && venue is not null)
+                if (MaterialKos.Button("Delete", MaterialButton.Text, FontAwesomeIcon.TrashAlt) && venue is not null)
                 {
                     deleteConfirm.Arm(venue);
                 }
             }
-            else if (ImGui.Button("Confirm delete", new Vector2(120f * scale, 0)))
+            else if (MaterialKos.Button("Confirm delete", MaterialButton.Tonal, FontAwesomeIcon.TrashAlt))
             {
                 // Only the venue Delete was pressed on, and only while it is still selected.
                 if (deleteConfirm.Take(config) is { } target)
@@ -1333,7 +1373,7 @@ public sealed class MainWindow : Window, IDisposable
             if (armed)
             {
                 ImGui.SameLine();
-                if (ImGui.Button("Cancel", new Vector2(70f * scale, 0)))
+                if (MaterialKos.Button("Cancel", MaterialButton.Text))
                 {
                     deleteConfirm.Disarm();
                 }
@@ -1343,7 +1383,7 @@ public sealed class MainWindow : Window, IDisposable
         if (undo.CanUndo && !armed)
         {
             ImGui.SameLine();
-            if (ImGui.Button("Undo delete", new Vector2(110f * scale, 0)))
+            if (MaterialKos.Button("Undo delete", MaterialButton.Tonal, FontAwesomeIcon.Undo))
             {
                 var restored = undo.Restore(config);
                 Save();
@@ -1368,13 +1408,31 @@ public sealed class MainWindow : Window, IDisposable
 
     // ------------------------------------------------------------------ helpers
 
-    /// <summary>Section heading in the stock style - these bindings ship no SeparatorText.</summary>
-    private static void Section(string label)
+    /// <summary>Section heading: KosLib's diamond, title and rule.</summary>
+    private static void Section(string label) => Kos.Section(label);
+
+    /// <summary>
+    /// Width of MaterialKos.Button(label, kind, icon): label + 0.6 frame height of padding each side, plus the icon and a
+    /// 0.25 frame height gap (the same rounding MaterialKos uses), so rows can leave room for it.
+    /// </summary>
+    private static float MaterialButtonWidth(string label, FontAwesomeIcon icon = FontAwesomeIcon.None)
     {
-        ImGui.Spacing();
-        ImGui.TextUnformatted(label);
-        ImGui.Separator();
+        var h = ImGui.GetFrameHeight();
+        var width = ImGui.CalcTextSize(label.Split("##")[0]).X + 2 * MathF.Round(h * 0.6f);
+        if (icon == FontAwesomeIcon.None) return width;
+        float glyph;
+        using (ImRaii.PushFont(UiBuilder.IconFont)) glyph = ImGui.CalcTextSize(icon.ToIconString()).X;
+        return width + glyph + MathF.Round(h * 0.25f);
     }
+
+    /// <summary>Width of MaterialKos.Switch(label): a 1.625 frame height track, the inner spacing and the label.</summary>
+    private static float SwitchWidth(string label) =>
+        MathF.Round(ImGui.GetFrameHeight() * 1.625f) + ImGui.GetStyle().ItemInnerSpacing.X + ImGui.CalcTextSize(label.Split("##")[0]).X;
+
+    /// <summary>Room the Open and Copy buttons need to the right of a link field (two SameLine gaps included).</summary>
+    private static float LinkButtonsWidth() =>
+        2 * ImGui.GetStyle().ItemSpacing.X + MaterialButtonWidth("Open", FontAwesomeIcon.ExternalLinkAlt) +
+        MaterialButtonWidth("Copy", FontAwesomeIcon.Copy);
 
     private void MarkDirty()
     {

@@ -158,4 +158,5 @@ LedgerLink.cs        the Doorbell14 IPC contract (JSON, no Dalamud types)
 LedgerIpc.cs         the IPC gates
 LedgerTools.cs       ledger helpers shared by the window and the link
 VenueLedger.Tests/   console harness
+KosLib/              family look (submodule)
 ```

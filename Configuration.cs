@@ -35,6 +35,9 @@ public sealed class Configuration : IPluginConfiguration
 
     public AlertChannel AlertChannel { get; set; } = AlertChannel.Toast;
 
+    /// <summary>Frosted glass window (the game shows through, blurred). Off by default; older configs load as off.</summary>
+    public bool FrostedWindow { get; set; }
+
     /// <summary>
     /// Sessions already alerted ("venueId|opening UtcTicks" → opening UtcTicks), so a restart inside the warning window
     /// does not alert again. Entries are dropped once their session opens; older configs load with an empty list.
