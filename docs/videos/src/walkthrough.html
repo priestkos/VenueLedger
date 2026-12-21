@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock-up walkthrough: VenueLedger</title>
+    <link rel="stylesheet" href="../../screenshots/src/common.css" />
+    <style>
+      #app { position: absolute; inset: 0; }
+      .toast { transition: none; }
+    </style>
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="mockup-banner">Mock-up</div>
+    <div id="app"></div>
+    <div id="fx"></div>
+    <div class="caption" id="caption"></div>
+    <div class="cursor" id="cursor"></div>
+    <script src="../../screenshots/src/vl.js"></script>
+    <script>
+      // One sample instant for every beat: the stills' 20:45:00 IST (2026-11-17 15:15 UTC). The clock starts 11 s
+      // early, so every status reads as in the stills until the window closes, and AlertPlanner.Check fires the
+      // Moonlit Lounge alert (15 min lead) when the clock reaches 20:45:00 at t = 11.
+      const WIN = { left: 16, top: 54, width: 1180, height: 606 };
+      const START = 20 * 3600 + 44 * 60 + 49;
+      const ALERT_AT = 11.0;
+      const BEATS = [
+        [0, 3.5, "Ledger: a venue's page and its Lifestream travel command"],
+        [3.5, 7.0, "Board: every venue on your clock, filtered to Next 12 hours"],
+        [7.0, 10.6, "Import: preview first; an ambiguous CST line is refused"],
+        [10.6, 15.1, "Opens-soon alert: 15 min before a favourite opens"],
+      ];
+      // Clicks: [time, target]. Targets are measured from the live DOM each frame (getBoundingClientRect).
+      const CLICK = { copy: 1.7, board: 3.6, show: 5.0, next12: 5.7, import: 7.5, preview: 8.6, close: 10.6 };
+      const PASTE_AT = 7.9;
+      const FLASH_UNTIL = CLICK.copy + 4; // Flash() shows for 4 s
+
+      const app = document.getElementById("app");
+      const fx = document.getElementById("fx");
+      const cursor = document.getElementById("cursor");
+      const caption = document.getElementById("caption");
+      const pad = (n) => String(n).padStart(2, "0");
+      const clockAt = (t) => { const s = START + Math.floor(t); return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+
+      function stateAt(t) {
+        const st = { clock: clockAt(t), flash: t >= CLICK.copy && t < FLASH_UNTIL ? "Lifestream command copied." : "" };
+        if (t < CLICK.board) Object.assign(st, { tab: 0, copyHover: t >= 1.3 && t < 3.0 });
+        else if (t < CLICK.import) Object.assign(st, { tab: 1, show: t >= CLICK.next12 ? 2 : 0, open: t >= CLICK.show && t < CLICK.next12, hover: t >= 5.3 ? 2 : -1 });
+        else Object.assign(st, { tab: 3, text: t >= PASTE_AT, previewed: t >= CLICK.preview });
+        return st;
+      }
+
+      let lastKey = "";
+      function render(st) {
+        const key = JSON.stringify(st);
+        if (key === lastKey) return;
+        lastKey = key;
+        document.querySelectorAll("body > .tooltip, body > .popup").forEach((e) => e.remove());
+        let body;
+        if (st.tab === 0) body = VL.ledger({ copyHover: st.copyHover });
+        else if (st.tab === 1) body = VL.board({ show: st.show, showOpen: st.open });
+        else body = VL.importTab({ text: st.text ? null : "", previewed: st.previewed });
+        app.innerHTML = VL.win(WIN, st.tab, body, st.flash, st.clock);
+        VL.fit(app);
+        if (st.tab === 0) {
+          VL.scroll(app.querySelector(".editor"), 0);
+          if (st.copyHover) VL.tooltip(target("copy"), "Paste into chat: Lifestream teleports there.", 9999, 0);
+        }
+        if (st.tab === 1 && st.open) VL.popup(app.querySelector(".combo.open"), VL.SHOW, st.show, st.hover);
+      }
+
+      function target(name) {
+        const q = (sel) => app.querySelector(sel);
+        switch (name) {
+          case "copy": return [...app.querySelectorAll(".btn")].find((b) => b.textContent === "Copy travel");
+          case "board": return q('[data-tab="1"]');
+          case "show": return q(".child .combo");
+          case "next12": return document.querySelector("body > .popup div:nth-child(3)");
+          case "import": return q('[data-tab="3"]');
+          case "preview": return q(".preview-btn");
+          case "close": return q(".titlebar .x");
+        }
+      }
+      const centre = (name) => {
+        // The popup's third row (Next 12 hours) once the popup has closed again: same place, under the combo
+        // (popup top = combo bottom, 4 px padding, 17 px rows).
+        if (name === "next12" && !target("next12")) { const r = target("show").getBoundingClientRect(); return [r.left + 50, r.bottom + 4 + 17 * 2.5]; }
+        const el = target(name); if (!el) return null; const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+      // Cursor path: [arrive-by time, leave time, point]; the cursor eases between consecutive points.
+      const PATH = [
+        [0.0, 0.4, () => [760, 560]],
+        [1.3, CLICK.copy + 0.1, () => centre("copy")],
+        [CLICK.board - 0.1, CLICK.board + 0.4, () => centre("board")],
+        [CLICK.show - 0.1, CLICK.show + 0.2, () => centre("show")],
+        [5.3, CLICK.next12 + 0.2, () => centre("next12")],
+        [CLICK.import - 0.1, CLICK.import + 0.4, () => centre("import")],
+        [CLICK.preview - 0.1, CLICK.preview + 0.4, () => centre("preview")],
+        [CLICK.close - 0.1, 15.1, () => centre("close")],
+      ];
+      const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+      // Each point is measured once, in the state the window is in when the cursor arrives (before its click).
+      const POINTS = PATH.map(([arrive, , fn]) => { render(stateAt(arrive)); return fn(); });
+      lastKey = "";
+      function cursorAt(t) {
+        for (let i = 0; i < PATH.length; i++) {
+          const [arrive, leave] = PATH[i];
+          if (t <= leave && (i === 0 || t >= arrive)) return POINTS[i];
+          const next = PATH[i + 1];
+          if (next && t > leave && t < next[0]) {
+            const a = POINTS[i], b = POINTS[i + 1];
+            const k = ease((t - leave) / (next[0] - leave));
+            return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+          }
+        }
+        return POINTS[POINTS.length - 1];
+      }
+
+      window.seekWalkthrough = (t) => {
+        const closed = t >= CLICK.close;
+        if (!closed || t < CLICK.close + 0.35) render(stateAt(Math.min(t, CLICK.close)));
+        app.style.opacity = closed ? String(Math.max(0, 1 - (t - CLICK.close) / 0.3)) : String(Math.min(1, t / 0.3));
+        // cursor
+        const [x, y] = cursorAt(Math.min(t, CLICK.close + 0.3));
+        cursor.style.left = `${x - 2}px`;
+        cursor.style.top = `${y - 2}px`;
+        cursor.style.opacity = t < CLICK.close + 0.3 ? "1" : String(Math.max(0, 1 - (t - CLICK.close - 0.3) / 0.3));
+        fx.innerHTML = Object.values(CLICK).filter((c) => t >= c && t < c + 0.35).map((c) => {
+          const k = (t - c) / 0.35;
+          return `<div class="pulse" style="left:${x}px;top:${y}px;opacity:${1 - k};transform:scale(${0.6 + k})"></div>`;
+        }).join("");
+        // the alert: chat echo + toast (AlertChannel.Both), Notification InitialDuration 30 s
+        if (t >= ALERT_AT) {
+          const a = Math.min(1, (t - ALERT_AT) / 0.4);
+          const text = VL.D.alerts[0];
+          fx.innerHTML +=
+            `<div class="chat" style="left:12px;bottom:72px;width:620px;opacity:${a}"><div class="ln echo">${VL.esc("[VenueLedger] [Venue Ledger] " + text)}</div></div>` +
+            `<div class="toast" style="right:${24 - (1 - ease(a)) * 380}px;bottom:72px;opacity:${a}"><div class="head"><span class="ico">i</span><span class="title">Venue Ledger</span></div>` +
+            `<div class="body">${VL.esc(text)}</div><div class="bar" style="width:${100 * (1 - (t - ALERT_AT) / 30)}%"></div></div>`;
+        }
+        const beat = BEATS.find(([a, b]) => t >= a && t < b) || BEATS[BEATS.length - 1];
+        caption.textContent = beat[2];
+      };
+      window.seekWalkthrough(0);
+    </script>
+  </body>
+</html>

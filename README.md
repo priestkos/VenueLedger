@@ -9,6 +9,31 @@ in each venue's own timezone, shown in yours.
 
 > **No support will be provided. This software is to be used as is, without warranty of any kind.**
 
+## Screenshots
+
+These images are **mock-ups** built from the window code (HTML rendered to PNG), with five made-up venues. They are
+not real in-game captures and do not show the actual FFXIV client UI.
+
+| | |
+| --- | --- |
+| ![Ledger tab mock-up](docs/screenshots/01-ledger-venue.png) | **Ledger** — the venue list with live statuses, and a venue's page: address, the Lifestream `/li` travel command, hours, days, and the Doorbell14 row (only while Doorbell14 is loaded). |
+| ![Board tab mock-up](docs/screenshots/02-board-next-12-hours.png) | **Board** — every venue's hours on your clock, filtered to Next 12 hours, with the Today bar marking now. |
+| ![Import preview mock-up](docs/screenshots/03-import-preview.png) | **Import** — the preview of pasted listing lines: one new venue, one change left unticked, one already in the ledger, and a CST line refused as ambiguous. |
+| ![Export tab mock-up](docs/screenshots/04-export.png) | **Export** — the exact text Copy list and Save .txt produce, with travel commands and notes. |
+| ![Settings tab mock-up](docs/screenshots/05-settings.png) | **Settings** — board clock, the zone new venues start in, 24-hour clock, and opens-soon alerts (turned on here; off by default). |
+| ![Opens-soon alert mock-up](docs/screenshots/06-opens-soon-alert.png) | **Opens-soon alert** — a toast and a chat line 15 minutes before a favourite opens, under the output of `/venue list`; both only in your own client. |
+
+### Mock-up video
+
+A short **mock-up** walkthrough (not a real in-game capture) goes from the ledger to a venue page and its travel
+command, then the Board filtered to Next 12 hours, an import preview with a refused line, and an opens-soon alert, with
+captions. The gold **Mock-up** label stays visible for the whole clip.
+
+- [mockup-walkthrough.mp4](docs/videos/mockup-walkthrough.mp4) (H.264, 1280×720, ~15 s)
+- [mockup-walkthrough.gif](docs/videos/mockup-walkthrough.gif) (preview)
+
+![Mock-up walkthrough](docs/videos/mockup-walkthrough.gif)
+
 ## What it does
 
 - **Ledger** — one row per venue: name, world, district, ward and plot (apartments and FC rooms too), opening and

@@ -1,0 +1,246 @@
+/* Mock-up chrome for VenueLedger. MainWindow.cs pushes no colours or styles, so the window is drawn in an
+   approximation of the stock Dalamud ImGui dark style. Mock-up only, not a game capture. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --line: 17px;
+  --frame-h: 21px;
+  --text: #ffffff;
+  --dis: #808080;
+  --border: rgba(110, 110, 128, 0.5);
+  --frame: #1d2e46;
+  --frame-hover: #2b4a73;
+  --button: #2a4b74;
+  --button-hover: #3b6aa3;
+  --header: #22405f;
+  --header-hover: #2f5a8c;
+  --check: #4296fa;
+  --title: #294a7a;
+  --tab: #2e4f7a;
+  --tab-active: #3367ad;
+}
+body {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: #0a0c10;
+}
+
+/* ---------------------------------------------------------------- backdrop (illustrated, no game art) */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 45% 35% at 78% 30%, rgba(255, 196, 120, 0.12), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 22% 75%, rgba(90, 150, 200, 0.14), transparent 70%),
+    linear-gradient(165deg, #1d2a3c 0%, #121a26 45%, #241c2c 100%);
+}
+.backdrop::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0; height: 260px;
+  background:
+    linear-gradient(180deg, transparent, rgba(10, 12, 18, 0.65)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 90px);
+  clip-path: polygon(0 55%, 8% 40%, 15% 48%, 24% 30%, 33% 44%, 42% 36%, 52% 50%, 61% 32%, 70% 42%, 80% 28%, 90% 40%, 100% 34%, 100% 100%, 0 100%);
+}
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px);
+}
+
+/* ---------------------------------------------------------------- mock-up labels */
+.mockup-banner {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 9999;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1a1200;
+  background: linear-gradient(135deg, #f5c842, #e8a020);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+.scene-label {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 9998;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f0f0f0;
+  background: rgba(0, 0, 0, 0.72);
+  border-left: 3px solid #f5c842;
+  border-radius: 3px;
+  max-width: 900px;
+  line-height: 1.35;
+}
+.caption {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9998;
+  padding: 7px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.75);
+  border-bottom: 2px solid #f5c842;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- ImGui window */
+.win {
+  position: absolute;
+  background: rgba(15, 15, 15, 0.96);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+}
+.titlebar {
+  height: 22px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: var(--title);
+  border-radius: 4px 4px 0 0;
+  line-height: 22px;
+}
+.titlebar .x { margin-left: auto; width: 16px; text-align: center; font-size: 13px; color: #fff; }
+.wbody { flex: 1; padding: 8px; display: flex; flex-direction: column; min-height: 0; position: relative; overflow: hidden; }
+.wbody.overflow { padding-right: 22px; }
+.grip {
+  position: absolute; right: 1px; bottom: 1px; width: 14px; height: 14px;
+  background: linear-gradient(135deg, transparent 50%, rgba(66, 150, 250, 0.25) 50%);
+}
+
+.dis { color: var(--dis); }
+.nw { white-space: nowrap; overflow: hidden; }
+.pre { white-space: pre; }
+.t { line-height: var(--line); min-height: var(--line); }
+.sep { height: 1px; background: var(--border); margin: 4px 0; flex: none; }
+.row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; min-height: var(--frame-h); }
+.row > * { flex: none; }
+.sp { height: 4px; flex: none; }
+.section { margin-top: 4px; line-height: var(--line); }
+
+.tabbar { display: flex; gap: 4px; flex: none; border-bottom: 1px solid var(--tab-active); margin: 2px 0 4px; }
+.tab { padding: 0 9px; line-height: 20px; height: 20px; background: var(--tab); border-radius: 4px 4px 0 0; }
+.tab.sel { background: var(--tab-active); }
+
+.frame {
+  display: inline-flex; align-items: center;
+  height: var(--frame-h); padding: 0 4px; background: var(--frame); border-radius: 0;
+  white-space: nowrap; overflow: hidden;
+}
+.frame.hint { color: var(--dis); }
+.frame.multi { align-items: flex-start; padding: 3px 4px; white-space: pre; line-height: var(--line); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: var(--frame-h); padding: 0 6px; background: var(--button); white-space: nowrap;
+}
+.btn.hover { background: var(--button-hover); }
+.btn.dis-btn { opacity: 0.5; }
+.combo { display: inline-flex; height: var(--frame-h); background: var(--frame); white-space: nowrap; overflow: hidden; }
+.combo .v { flex: 1; padding: 0 4px; line-height: var(--frame-h); overflow: hidden; }
+.combo .a { flex: none; width: var(--frame-h); background: var(--button); display: flex; align-items: center; justify-content: center; font-size: 9px; }
+.combo.open .a { background: var(--button-hover); }
+.int { display: inline-flex; height: var(--frame-h); gap: 4px; }
+.int .v { flex: 1; background: var(--frame); padding: 0 4px; line-height: var(--frame-h); }
+.int .pm { width: var(--frame-h); background: var(--button); text-align: center; line-height: var(--frame-h); }
+.check { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.check .box { width: var(--frame-h); height: var(--frame-h); background: var(--frame); position: relative; flex: none; }
+.check.on .box::after {
+  content: ""; position: absolute; left: 7px; top: 3px; width: 5px; height: 10px;
+  border: solid var(--check); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+}
+.check.dis-chk { opacity: 0.5; }
+.selectable { line-height: var(--line); padding: 0 2px; margin: 0 -2px; white-space: nowrap; overflow: hidden; }
+.selectable.on { background: var(--header); }
+.selectable.hover { background: var(--header-hover); }
+.ind { padding-left: 10px; }
+.ind24 { padding-left: 24px; }
+
+.child { border: 1px solid var(--border); border-radius: 0; padding: 8px; position: relative; overflow: hidden; }
+.child.scroll { overflow-y: hidden; }
+.scrollbar { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; background: rgba(5, 5, 5, 0.53); }
+.scrollbar .thumb { position: absolute; left: 3px; right: 3px; background: #4f4f4f; border-radius: 7px; }
+
+.fields { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+.fields td { vertical-align: top; padding: 0 0 4px 0; }
+.fields td:first-child { width: 90px; padding-left: 0; line-height: var(--line); color: var(--dis); }
+
+.btable { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.btable th { text-align: left; font-weight: normal; background: #303033; line-height: 20px; padding: 0 4px; }
+.btable td { padding: 2px 4px; vertical-align: top; line-height: var(--line); white-space: nowrap; overflow: hidden; }
+.btable th + th, .btable td + td { border-left: 1px solid #3a3a3f; }
+.btable tr:nth-child(odd) td { background: rgba(255, 255, 255, 0.06); }
+.strip { position: relative; width: 160px; height: 16px; background: var(--frame); border: 1px solid var(--border); margin: 0; }
+.strip .g { position: absolute; top: 1px; bottom: 1px; width: 1px; background: var(--border); }
+.strip .seg { position: absolute; top: 2px; bottom: 2px; background: var(--button-hover); }
+.strip .seg.live { background: #0f87fa; }
+.strip .now { position: absolute; top: 0; bottom: 0; width: 1.5px; background: #fff; }
+
+.popup {
+  position: absolute; z-index: 60; background: rgba(20, 20, 20, 0.96);
+  border: 1px solid var(--border); padding: 4px 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.popup div { line-height: var(--line); padding: 0 8px; white-space: nowrap; }
+.popup div.on { background: var(--header); }
+.popup div.hover { background: var(--header-hover); }
+.tooltip {
+  position: absolute; z-index: 70; background: rgba(20, 20, 20, 0.96); border: 1px solid var(--border);
+  padding: 4px 8px; line-height: var(--line); white-space: pre; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------------------------------------------------------------- Dalamud toast (approximation) */
+.toast {
+  position: absolute; z-index: 80; width: 360px;
+  background: rgba(22, 22, 26, 0.95); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); padding: 10px 12px 14px 12px; overflow: hidden;
+}
+.toast .head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.toast .ico {
+  width: 18px; height: 18px; border-radius: 50%; background: #3f8ff0; color: #fff;
+  font: 700 12px/18px Georgia, serif; text-align: center; flex: none;
+}
+.toast .title { font-weight: 700; }
+.toast .from { margin-left: auto; color: var(--dis); font-size: 12px; }
+.toast .body { line-height: 18px; padding-left: 26px; }
+.toast .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: #3f8ff0; }
+
+/* ---------------------------------------------------------------- generic chat log (no game assets) */
+.chat {
+  position: absolute; z-index: 40; width: 640px; padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.42); border-radius: 4px;
+  font-size: 14px; line-height: 1.5; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.chat .ln { white-space: nowrap; overflow: hidden; color: #e8e8e8; }
+.chat .ln.echo { color: #cfe6c8; }
+
+/* ---------------------------------------------------------------- video cursor */
+.cursor {
+  position: absolute; z-index: 90; width: 18px; height: 24px; pointer-events: none;
+  background: #fff; clip-path: polygon(0 0, 0 78%, 22% 60%, 40% 100%, 55% 94%, 38% 56%, 70% 56%);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+.pulse {
+  position: absolute; z-index: 89; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+  border: 2px solid #f5c842; border-radius: 50%; pointer-events: none;
+}
